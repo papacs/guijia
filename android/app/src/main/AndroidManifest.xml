@@ -1,0 +1,26 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <application android:label="归家" android:icon="@drawable/home" android:theme="@style/Theme.GuiJia"
+        android:usesCleartextTraffic="false" android:allowBackup="false" android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/extraction_rules" tools:targetApi="31">
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name="com.journeyapps.barcodescanner.CaptureActivity" android:exported="false" android:screenOrientation="unspecified" tools:replace="android:screenOrientation" android:theme="@style/zxing_CaptureTheme"/>
+        <service android:name=".ArchiveJob" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <service android:name=".ManualRun" android:exported="false" android:foregroundServiceType="dataSync"/>
+        <provider android:name=".InstallerShare" android:authorities="${applicationId}.installer"
+            android:exported="false" android:grantUriPermissions="true"/>
+    </application>
+</manifest>

@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>归家</title><link href="style.css" rel="stylesheet"></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#11665a"/><path d="M12 28L32 11L52 28V46Q52 52 46 52H18Q12 52 12 46Z" fill="#fbf8e9"/><circle cx="32" cy="28" r="6" fill="#f6ac56"/><path fill="#11665a" d="M17 41L25 33L35 43L44 36L48 41V47H17Z"/></symbol>
+<symbol id="mobile" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2M10 5h4"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 6q0-2 2-2h5l3 3h6q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 10h18"/></symbol>
+</defs></svg>
+<main>
+<header><div class="brand"><svg><use href="#logo"/></svg>归家 <small>电脑接收端</small></div><div class="right"><span id="host"></span><button id="settings" title="接收设置">设置</button></div></header>
+<section class="hero">
+<div class="copy"><span id="badge">正在读取</span><h1 id="title">准备接收照片</h1><p id="desc">仅在局域网内传输</p>
+<button id="action">选择归档目录</button><button id="pause" hidden>暂停接收</button></div>
+<svg class="scene" viewBox="0 0 440 274" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6ab5a5"/><stop offset="1" stop-color="#f7dfb2"/></linearGradient></defs>
+<circle cx="256" cy="152" r="143" fill="#307466"/><circle cx="256" cy="152" r="119" fill="url(#sky)"/>
+<circle cx="286" cy="77" r="28" fill="#ffdc95"/><path fill="#579589" d="M89 171l98-85 66 56 58-37 91 79v79H89"/>
+<path fill="#347968" d="M0 215Q103 99 237 180T440 135V274H0"/>
+<path d="M266 146L314 109 362 146V203H266Z" fill="#ffefca"/><path d="M262 147L314 105L366 147" fill="none" stroke="#1a4e47" stroke-width="10" stroke-linejoin="round"/><path fill="#edb261" d="M304 166h20v33h-20zM337 154h12v13h-12z"/>
+<path d="M0 236Q109 147 270 196T440 164V274H0" fill="#215d52"/><path d="M304 194Q192 214 256 232Q304 249 166 274H302Q349 250 282 226T324 194" fill="#f1bc70"/>
+<path d="M360 212l23-49 23 49H360M76 222l31-67 31 67H76M104 212l41-91 41 91H104" fill="#0e443e"/>
+<path d="M193 58q7 -6 14 0q6 -9 14 -7m-51 20q6-4 11 0q6-7 11-5" fill="none" stroke="#18554e" stroke-width="2.5" stroke-linecap="round"/>
+</svg></section>
+<div class="stats"><div><span>归档文件</span><b id="count">0</b><small id="statDetail"></small></div><div><span>归档大小</span><b id="bytes">0 B</b><small id="byteDetail"></small></div><div><span>归档盘剩余</span><b id="free">—</b><small id="diskDetail"></small></div></div>
+<div class="path"><svg class="ico"><use href="#folder"/></svg><span id="dir">尚未设置保存位置</span><button id="open">打开目录</button></div>
+<div class="heading"><h2>家庭成员</h2><span id="paired"></span><button id="rescan" title="重新统计各设备历史归档目录，不改动文件">刷新历史统计</button></div>
+<div id="phones"></div>
+<footer>归家 0.2.3　·　关闭窗口会释放界面资源，托盘继续接收。右键托盘图标可退出。</footer>
+</main>
+<dialog id="pair"><div class="heading"><h2 id="pairTitle">添加家人手机</h2><button data-close>关闭</button></div>
+<p>手机连上家中 Wi-Fi，打开「归家」扫码。<br>配对后在手机选择允许归档的相册。</p>
+<img id="qr" alt="手机配对二维码"><select aria-label="本机地址" id="ips"></select><p id="expiry">仅限一台手机，5 分钟内有效。请勿分享。</p><button id="renew">刷新二维码</button></dialog>
+<dialog id="member" aria-labelledby="memberName">
+  <div class="heading"><h2 id="memberName"></h2><button data-close>关闭</button></div>
+  <div class="member-actions"><button id="morePhone">为此成员添加手机</button><button id="labelMember">修改名称</button><button id="showLog">迁移日志</button></div>
+  <div class="member-stats">
+    <div>归档文件<b id="memberCount"></b></div><div>归档大小<b id="memberBytes"></b></div>
+    <div>原文件日期范围<b id="memberDates"></b></div>
+  </div>
+  <h3>成员设备</h3><div id="deviceList"></div>
+  <section id="localSection" hidden><h3>历史归档</h3><div id="localList"></div></section>
+  <h3>最近手机归档</h3>
+  <div id="history"></div>
+  <p class="note">总数包含手机累计新增和历史目录里的非空照片、视频，未跨来源去重。日期取文件修改时间。手动移走电脑上的文件不会扣减手机累计接收量。历史归档不参与手机清理。</p>
+</dialog>
+<dialog id="migrations" aria-labelledby="logTitle">
+  <div class="heading"><h2 id="logTitle">迁移日志</h2><button data-close>关闭</button></div>
+  <div class="log-tools">
+    <select id="logDevice" aria-label="选择手机"></select>
+    <select id="logDays" aria-label="时间范围"><option value="62">近 62 天</option><option value="30">近 30 天</option><option value="7">近 7 天</option></select>
+    <label><input id="logIssues" type="checkbox">仅看异常或未结束</label>
+    <button id="logRefresh">刷新</button>
+  </div>
+  <div class="member-stats">
+    <div>迁移批次<b id="logTotal"></b></div><div>电脑新增<b id="logAdded"></b></div><div>手机报告移除<b id="logMoved"></b></div>
+  </div>
+  <p id="logWarning" role="status" hidden></p>
+  <div id="logRows"></div>
+  <button id="logMore" hidden>显示更多</button>
+  <p class="note">仅记录本机收到的迁移请求，最多保留 62 天、8,192 批。耗时从首次迁移请求算起。未收到结束报告时，任务可能仍在运行或已中断，请对照手机上的上次任务。</p>
+</dialog>
+<dialog id="options"><div class="heading"><h2>接收设置</h2><button data-close>完成</button></div><div class="row"><label for="login">登录 Windows 时静默启动</label><input id="login" type="checkbox"></div>
+<p>登录时只启动托盘接收端，不弹出窗口。双击程序或右键托盘图标选择「打开归家」，即可查看记录。</p>
+<p>手机端 0.2.3 起，可在手机「手机端更新」中检查本机提供的安装包。请将新版 APK 和 GuiJia-update.json 一起放在程序旁。</p>
+<div class="row">归档目录<button id="pick">更改目录</button></div>
+<p>更改后只影响新接收的文件。旧文件保留在原处，手机清理复核只检查当前目录。</p><p>每台手机分目录保存普通原件。请使用仅本人有权访问的磁盘目录。可用空间低于 2 GB 时停止写入。</p>
+<p>局域网端口 TCP / UDP 48621。请只在可信的家庭网络中允许连接，无需开放公网端口。</p></dialog>
+<dialog id="alias" aria-labelledby="aliasTitle"><h2 id="aliasTitle">修改成员名称</h2><p id="aliasInfo"></p>
+<div class="alias-line"><label for="aliasName">成员显示名称</label><button id="restoreName" type="button">恢复设备名</button></div>
+<input type="text" id="aliasName" maxlength="24" autocomplete="off" placeholder="例如，妈妈的手机">
+<div class="row"><button id="skipName" data-close>取消</button><button id="saveAlias">保存</button></div></dialog>
+<dialog id="confirm"><h2>解除配对？</h2><p id="forgetName"></p><p>该手机将无法继续上传。已保存的文件会留在电脑。</p><div class="row"><button data-close>取消</button><button id="forget">解除配对</button></div></dialog>
+<div id="tip" role="status" hidden></div>
+<script src="app.js"></script></body></html>

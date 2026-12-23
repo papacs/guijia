@@ -1,0 +1,37 @@
+# Optional GitHub Actions template. Copy to .github/workflows/check.yml to enable.
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop/go.mod
+          cache-dependency-path: desktop/go.sum
+      - working-directory: desktop
+        shell: pwsh
+        run: |
+          go run ./cmd/assets
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          go vet -tags 'desktop,production' ./...
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          go test -tags 'desktop,production' -count=1 ./...
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - working-directory: android
+        run: bash gradlew --max-workers=2 :app:testPreviewUnitTest :app:lintPreview :app:assemblePreview
